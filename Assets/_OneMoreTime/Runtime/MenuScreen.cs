@@ -10,7 +10,6 @@ public sealed class MenuScreen:MonoBehaviour {
  void StartJourney(){if(ending)SceneFlow.Load(0);else{MainGameProgress.StartOver();opening?.Dispose();opening=new OpeningCinematic();}}
  void EnterLevel(){if(enteringLevel)return;enteringLevel=true;SceneFlow.LoadMainRoom();}
  void ReturnToMenu(){tutorials=false;instructions=false;keyBindingMenu.Close();}
- void OpenTutorial(int index){if(enteringLevel)return;MainGameProgress.BeginDebug();enteringLevel=true;if(index==14){Time.timeScale=1;UnityEngine.SceneManagement.SceneManager.LoadScene("Debug_ChapterTwoFlashlight");}else if(index>=9&&index<=13){Time.timeScale=1;UnityEngine.SceneManagement.SceneManager.LoadScene("Main_Room0"+(index-5));}else if(index==8)SceneFlow.LoadWorldOneGallery();else if(index==6||index==7)SceneFlow.LoadRewindPlaytest(index==7);else if(index==5)SceneFlow.LoadChapter();else SceneFlow.Load(index);}
  void Update(){var k=Keyboard.current;if(ending){endingCinematic.Sequence.Tick(Time.unscaledDeltaTime);if(k!=null){if(k.escapeKey.wasPressedThisFrame)endingCinematic.Sequence.Skip();else if(endingCinematic.Sequence.Complete&&k.enterKey.wasPressedThisFrame)StartJourney();}return;}if(enteringLevel)return;
   if(keyBindingMenu.IsOpen){keyBindingMenu.Tick();return;}
   if(tutorials){if(k!=null&&k.escapeKey.wasPressedThisFrame)ReturnToMenu();return;}
@@ -42,13 +41,26 @@ public sealed class MenuScreen:MonoBehaviour {
    if(GameUI.Button(new Rect(190,460,580,32),"繼續 / Back",true))instructions=false;
   }
  }
+ int debugTab;
  void DrawTutorials(){
-  GameUI.Shade();GameUI.Frame(new Rect(110,28,740,484));
-  GameUI.Text(new Rect(145,48,670,42),"玩法測試 / Debug",32,GameUI.Gold);
-  GameUI.Text(new Rect(145,94,670,30),"舊教學、第一章房間與第二章能力測試",18);
-  string[] labels={"01  定格記憶","02  踏板與門","03  錄影與回放","04  時序與崩塌平台","05  EchoFoothills / 回聲山麓","06  Basic Replay / 基礎回放","07  Upgraded Replay / 進階回放","08  World 1 Art / 森林與大瀑布","09  Room 4 / 河道升降","10  Room 5 / 錄影與水路","11  Room 6 / 斷橋渡河","12  Room 7 / 雙瀑機關","13  Room 8 / 大瀑布終章","14  Chapter 2 / 手電筒"};
-  for(int i=0;i<labels.Length;i++)if(GameUI.Button(new Rect(145+(i/7)*345,132+(i%7)*42,325,36),labels[i]))OpenTutorial(i+1);
-  if(GameUI.Button(new Rect(145,450,670,40),"回到主選單",false,"Esc"))ReturnToMenu();
+  GameUI.Shade();GameUI.Frame(new Rect(70,20,820,500));
+  GameUI.Text(new Rect(100,35,760,40),"Debug Mode",28,GameUI.Gold);
+  string[] tabs={"Ability playtests","Main levels","Asset free space"};
+  for(int i=0;i<3;i++)if(GameUI.Button(new Rect(100+i*255,84,245,34),tabs[i],debugTab==i))debugTab=i;
+  if(debugTab==0){for(int i=0;i<5;i++){
+   GUI.enabled=i!=3;
+   if(GameUI.Button(new Rect(140,140+i*57,680,45),(i+1)+"  "+GameStructure.Abilities[i]+(i==3?" - unavailable":"")))GameStructure.OpenAbility(i+1);
+  }GUI.enabled=true;}
+  else if(debugTab==1){for(int part=0;part<5;part++){
+   GameUI.Text(new Rect(100,134+part*63,265,26),GameStructure.Parts[part],17,GameUI.Gold);
+   for(int room=0;room<3;room++){int slot=part*3+room;GUI.enabled=slot<6;
+    if(GameUI.Button(new Rect(370+room*160,131+part*63,150,40),"Room "+(slot+1)+(slot>=6?" - planned":"")))GameStructure.OpenRoom(slot);
+   }GUI.enabled=true;
+  }}else{
+   GameUI.Text(new Rect(140,175,680,110),"Browse the game's visual assets in an open exhibition.\nTab switches between walking and four-direction flight.",22,GameUI.Cream,TextAnchor.MiddleCenter);
+   if(GameUI.Button(new Rect(220,320,520,50),"Enter asset space",true))GameStructure.OpenAssets();
+  }
+  if(GameUI.Button(new Rect(100,465,760,35),"Back to main menu",false,"Esc"))ReturnToMenu();
  }
  void DrawStory(){
   opening.Draw();

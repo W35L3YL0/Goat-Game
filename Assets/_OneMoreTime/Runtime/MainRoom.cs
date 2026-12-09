@@ -71,11 +71,11 @@ public sealed class MainRoom : MonoBehaviour {
    if(player.Position.x>=start.x){Phase=RoomPhase.Playing;phaseTime=0;Fade=0;if(entranceBarrier!=null)entranceBarrier.enabled=true;input.Clear();}
   }else if(Phase==RoomPhase.Exiting&&lift!=null&&lift.Riding){
    bool done=lift.Tick(dt);Fade=Mathf.Clamp01((lift.Progress-.45f)/.5f);
-   if(done){Phase=RoomPhase.Complete;if(!string.IsNullOrEmpty(nextRoomScene))SceneManager.LoadScene(nextRoomScene);}
+   if(done){Phase=RoomPhase.Complete;if(!string.IsNullOrEmpty(nextRoomScene))SceneManager.LoadScene(GameStructure.Next(nextRoomScene));}
   }else if(Phase==RoomPhase.Exiting){
    player.Step(new InputFrame{move=.6f},dt);
    Fade=Mathf.Clamp01((phaseTime-.45f)/.9f);
-   if(Fade>=1){Phase=RoomPhase.Complete;if(!string.IsNullOrEmpty(nextRoomScene))SceneManager.LoadScene(nextRoomScene);}
+   if(Fade>=1){Phase=RoomPhase.Complete;if(!string.IsNullOrEmpty(nextRoomScene))SceneManager.LoadScene(GameStructure.Next(nextRoomScene));}
   }else{
    if(frame.retry){Respawn();return;}
    if(Mathf.Abs(frame.move)>.1f)moved=true;

@@ -9,9 +9,11 @@ Extends The Forest & The Grand Waterfall from three main rooms to eight connecte
 - Keeps past filter and advanced replay unavailable in the main rooms; their playtests remain in Debug Mode.
 - Adds simultaneous-plate counters, camera reveals, a persistent split trapdoor, and a moving checkpoint platform.
 - Room 7's boundary waterfalls extend inward and outside the camera edges. Its dispatched platform now shows a centered five-second countdown after arrival, then disappears. The upper-west small deck is two units higher.
+- Rooms 5 and 6 spawn crates every 5 seconds, doubling their frequency. Room 6's first pressure-plate shuttle moves at 3 units/second, a 50% increase.
 
 ## Abilities and interaction
 
+- Shutter and replay can coexist: using either preserves the other memory, and both copies remain usable as platforms. Shutter preserves replay progress and recorded object playback.
 - Uses a 0.25-second recording hold; rewind restores participating objects and freezes them until replay starts.
 - Includes floating crates/logs in replay, subtle dashed object traces, source cooldowns, and submerged whirlpool disposal.
 - Prevents stationary shutter use from repeatedly lifting the player through the afterimage collider.

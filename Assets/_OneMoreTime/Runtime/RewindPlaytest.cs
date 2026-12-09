@@ -32,6 +32,7 @@ public sealed class RewindPlaytest:MonoBehaviour {
  readonly RewindObjectPaths objectPaths=new RewindObjectPaths();
  readonly RewindPlaytestHUD hud=new RewindPlaytestHUD();
  readonly KeyboardPlayerInput input=new KeyboardPlayerInput();readonly List<WorldFrame> frames=new List<WorldFrame>(501);
+ EchoSurface additionalPlateSource;
  bool recordedCrates,playbackRestarted;
  bool qWasHeld,holdTriggered,qHeld,directionPressed,shiftTracking;float shiftTime,holdTime,rewindTime,playbackTime;WorldFrame initial;
  sealed class WorldFrame {
@@ -48,6 +49,7 @@ public sealed class RewindPlaytest:MonoBehaviour {
  public void SetPaused(bool paused){Paused=paused;if(!paused&&Controls.IsOpen)Controls.Close();holdTime=0;holdTriggered=true;qWasHeld=qHeld=false;directionPressed=false;shiftTracking=false;PlaybackHeld=false;input.Clear();KeyBindings.SuppressUntilRelease();}
  public void Step(InputFrame command,bool rewindHeld,bool toggleDirection=false,bool holdPlayback=false,EchoSurface fallbackSupport=null){
   if(Paused)return;
+  additionalPlateSource=fallbackSupport;
   HandleKey(rewindHeld);
   PlaybackHeld=ReplayUpgradeUnlocked&&holdPlayback&&Memory!=null&&(State==Mode.Ready||State==Mode.Playing);
   if(ReplayUpgradeUnlocked&&toggleDirection&&Memory!=null&&(State==Mode.Ready||State==Mode.Playing)){
@@ -68,8 +70,8 @@ public sealed class RewindPlaytest:MonoBehaviour {
   for(int i=0;i<crates.Length;i++){if(AwaitingReplay&&crates[i].affectedByRewind)crates[i].ReplayTo(crates[i].transform.position,false);else if(replayCrates&&crates[i].affectedByRewind)crates[i].ReplayTo(replayFrame.crates[i],!playbackRestarted);else crates[i].Tick(player,command.move,StepSeconds);}
   for(int i=0;i<participants.Length;i++){if(AwaitingReplay&&participants[i].affectedByRewind)participants[i].HoldFrame();else if(replayCrates&&participants[i].affectedByRewind&&participants[i] is CrateSpawner source)source.RestorePlayback(replayFrame.participants[i],!playbackRestarted);else participants[i].Tick(StepSeconds);}
   playbackRestarted=false;EvaluateDoor();Physics2D.SyncTransforms();
-  bool useFallback=!echo.Active&&fallbackSupport!=null&&fallbackSupport.CanSupport(player);
-  player.Step(command,StepSeconds,echo.Active||useFallback,useFallback?fallbackSupport.Pose.position:oldEcho,useFallback?fallbackSupport.Pose.position:echo.Active?echo.Pose.position:Vector2.zero,platforms);
+  bool stationaryActive=fallbackSupport!=null&&fallbackSupport.CanSupport(player);
+  player.Step(command,StepSeconds,echo.CanSupport(player),oldEcho,echo.Active?echo.Pose.position:Vector2.zero,platforms,stationaryActive,stationaryActive?fallbackSupport.Pose.position:Vector2.zero);
   EvaluatePlate();EvaluateDoor();echo.TickFade(StepSeconds);
   bool fell=player.Position.y<deathY;
   if(fell)Died?.Invoke();
@@ -77,7 +79,7 @@ public sealed class RewindPlaytest:MonoBehaviour {
   else if(fell){Retry();return;}
   Pose();
  }
- void EvaluatePlate(){if(plate!=null&&!(AwaitingReplay&&plate.affectedByRewind))plate.Evaluate(player,echo);}
+ void EvaluatePlate(){if(plate!=null&&!(AwaitingReplay&&plate.affectedByRewind))plate.Evaluate(player,echo,additionalPlateSource);}
  void EvaluateDoor(){if(door!=null&&!(AwaitingReplay&&door.affectedByRewind))door.Evaluate(player);}
  void HandleKey(bool held){
   if(State==Mode.Rewinding){qWasHeld=held;holdTriggered=true;holdTime=0;return;}
@@ -92,13 +94,10 @@ public sealed class RewindPlaytest:MonoBehaviour {
   qWasHeld=held;
  }
  void BeginRecording(){recordedCrates=true;echo.Clear();Memory=null;path.Show(null);frames.Clear();playbackTime=0;PlaybackBackwards=false;State=Mode.Recording;frames.Add(Capture(0));objectPaths.Begin(this);}
- // Switching camera modes shares one memory slot. Only a successful shutter
- // capture may replace a saved replay; the live player and world stay in place.
+ // Shutter has its own memory. Its brief pause leaves the replay and timeline intact.
  public bool TryUseShutter(ShutterAbility shutter){
   if(Paused||State==Mode.Recording||State==Mode.Rewinding||shutter==null||!shutter.Press())return false;
-  echo.Clear();Memory=null;path.Show(null);frames.Clear();objectPaths.Clear();
-  State=Mode.Idle;recordedCrates=playbackRestarted=false;playbackTime=rewindTime=holdTime=0;
-  PlaybackBackwards=PlaybackHeld=false;qWasHeld=qHeld=false;holdTriggered=true;directionPressed=shiftTracking=false;input.ClearActions();
+  input.ClearActions();
   return true;
  }
  public void FinishRecording(){
@@ -124,8 +123,8 @@ public sealed class RewindPlaytest:MonoBehaviour {
   }
   player.RestoreRewind(live);FinishRecording();recordedCrates=false;
  }
- void ShowEcho(RecordedFrame pose){echo.Show(pose,true);echo.visual.renderer2D.color=ReplayColor;echo.support.enabled=false;}
- void Play(){playbackRestarted=true;State=Mode.Playing;playbackTime=PlaybackBackwards?Memory.Duration:0;ShowEcho(Memory.Sample(playbackTime));}
+ void ShowEcho(RecordedFrame pose){echo.Show(pose,true,true);echo.visual.renderer2D.color=ReplayColor;echo.support.enabled=false;}
+ void Play(){playbackRestarted=true;State=Mode.Playing;playbackTime=PlaybackBackwards?Memory.Duration:0;ShowEcho(Memory.Sample(playbackTime));echo.WaitForGroundContact(player);}
  WorldFrame Capture(float time){var f=new WorldFrame{player=player.CaptureRewind(),pose=new RecordedFrame(time,player),platforms=new RoomPlatform.RewindState[platforms.Length],crates=new Vector3[crates.Length],sources=plate!=null?plate.Sources:0,door=door!=null&&door.Open,participants=new object[participants.Length]};for(int i=0;i<platforms.Length;i++)f.platforms[i]=platforms[i].CaptureRewind();for(int i=0;i<crates.Length;i++)f.crates[i]=crates[i].transform.position;for(int i=0;i<participants.Length;i++)f.participants[i]=participants[i].Capture();return f;}
  void Restore(WorldFrame f,bool restart=false){for(int i=0;i<platforms.Length;i++)if(restart||platforms[i].affectedByRewind)platforms[i].RestoreRewind(f.platforms[i]);for(int i=0;i<crates.Length;i++)if(restart||crates[i].affectedByRewind)crates[i].transform.position=f.crates[i];if(plate!=null&&(restart||plate.affectedByRewind))plate.RestoreRewind(f.sources);if(door!=null&&(restart||door.affectedByRewind))door.RestoreRewind(f.door);for(int i=0;i<participants.Length;i++)if(restart||participants[i].affectedByRewind)participants[i].Restore(f.participants[i]);player.RestoreRewind(f.player);Physics2D.SyncTransforms();}
  void Pose(){objectPaths.Tint(State==Mode.Rewinding);visual.Pose(player.Position,player.Facing,player.VisualState,player.VisualFrame,State==Mode.Rewinding?ReplayColor:Color.white);}

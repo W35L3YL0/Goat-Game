@@ -118,7 +118,6 @@ public sealed class Room4AbilityTutorial:MonoBehaviour {
     if(room.IsReviving){pending=default;simulationBudget=0;input.Clear();return;}
    }
    if(room.CheckForCheckpoint())SetCheckpointRetryAnchor();
-   if(replay.State==RewindPlaytest.Mode.Recording&&room.shutter!=null)room.shutter.echo.Clear();
    if(replay.State!=RewindPlaytest.Mode.Rewinding){
     foreach(var water in waters)if(water.Contains(room.player.Position)){
      room.RecordDeath();

@@ -1,3 +1,37 @@
+# 2026-12-09 Traditional Chinese manual
+
+Added output/pdf/Goat_Game_Manual_zh-TW.pdf: eight pages translating the full manual, diagram labels, controls, five-part structure and final development-state report. Embedded a Unicode TrueType font; retained the English edition. Regenerator: Tools/build_game_manual_zh_tw.py. All eight rendered pages visually reviewed. No gameplay changes.
+
+# 2026-12-09 Area 5 eras and illustrated manual
+
+Area 5 direction confirmed: present-day tundra under everlasting snow and hail; past-era warm sakura forest. Filter switches between these two landscapes. GAME_STRUCTURE.md and the eight-page PDF manual now record this. Added schematic illustrations for Shutter, recording/rewind/replay, advanced direction/pause, and a paired tundra/sakura concept. Final state report remains at the end. Area 5 assets and rooms are still planned; runtime scenery was not changed.
+
+# 2026-12-09 Ability lab shutter snap
+
+AbilityLab now draws ShutterAbility.DrawOverlay before the HUD, matching the main-room snap effect in all four available ability playtests. The lab disables MainRoom, so its own presentation previously omitted this call. Runtime-only fix; no scene regeneration needed.
+
+# 2026-12-09 Five-part structure and debug manual
+
+Authoritative structure is in GAME_STRUCTURE.md: Forest/Shutter, Waterfall/Replay, Cavern/Replay+, Mansion/Photoflash, Tundra or Sakura Forest/Filter, three rooms each. Six existing rooms use scene IDs 01,02,03,05,06,08; nine planned slots are disabled. Old scenes remain preserved. Debug now has ability labs, ordered main levels, and an asset free space with Tab walk/flight and F1 searchable inventory. Four labs are generated at Debug_Ability1/2/3/5; Photoflash is unavailable, including in the cumulative Filter lab. Intro preserved.
+
+Delivered output/pdf/Goat_Game_Manual.pdf (six pages); reproducible via Tools/build_game_manual.py. No player-facing explanation of implicit copy support gating. Generated scenes are registered in Build Settings. Runtime transitions skip archived main rooms 04 and 07.
+
+# 2026-12-09 Local main conflict repair
+
+Resolved 13 conflicts caused by applying recent local edits onto outdated main (ee84146). Fast-forwarded local main to the existing Chapter 1 commit 08ab07a and restored the latest gameplay changes. Preserved other local settings and staged artifacts; no remote push. Recovery backup: /private/tmp/goat-conflict-backup-pu81k_6k.
+
+# 2026-12-08 Copy platforms wait for a physical landing
+
+Current main-room shutter and basic/upgraded replay copies now wait for the live goat to touch physical ground or another level platform after creation before supporting it. Moving platforms and floating objects count; standing on another copy does not. Replacing shutter or restarting playback starts a new wait. Replay pose updates preserve the wait, and restoring a recorded grounded pose cannot satisfy it. Shutter also retains its existing body-clearance requirement. Once armed, a copy remains usable until replaced or restarted.
+
+Both memories continue to coexist. Their visuals, pressure-plate effects and replayed object movement remain active while player support waits. No HUD text, hints, indicators or other player-facing explanation was added. Runtime-only changes; no scene or prefab edits required. Tests and playtesting: NOT RUN, following the user's preference to playtest the changes themselves.
+
+# 2026-11-24 Shutter/replay coexistence and room pacing
+
+Shutter now preserves the saved replay, playback cursor, traces and recorded object playback. Starting a recording preserves the shutter copy. Both copies can support the goat independently, and replacing shutter only releases its own rider. Shutter remains unavailable during active recording or the fast world rewind.
+
+Room 5 and Room 6 crate spawn intervals are now 5 seconds (twice the previous frequency). Room 6's first plate-powered shuttle moves at 3 units/second (previously 2). Builder defaults were updated alongside the scene settings. Tests and gameplay verification: NOT RUN, explicitly requested by the user; playtesting is left to them.
+
 # 2026-11-16 Q restarts active replay
 
 Tap Q during playback to restart from time zero in the forward direction, preserving the saved recording and live player/world. Holding Q still records a replacement after 0.5 seconds. Both debug tiers supported. PASS: Unity compilation; replay suite 10/10 including mid-forward/backward restart, preserved memory/player and existing hold behavior; git diff --check. First runner returned stale running status after exiting; retry passed. Evidence: Artifacts/Logs/replay-restart-tests.json. Manual keyboard playtest NOT RUN.

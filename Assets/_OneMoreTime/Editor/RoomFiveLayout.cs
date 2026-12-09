@@ -44,7 +44,7 @@ public static partial class ChapterOneExpansionBuilder {
   Grass(c,"Plate grass island",22.5f,8,5,11);
   var plate=Plate(c,"Crossing pressure plate",24.3f,8);
   var shuttle=Mover(c,"Plate-powered horizontal shuttle",29,8,2,new Vector2(7,0),plate);
-  shuttle.releaseDelay=0;shuttle.speed=2;
+  shuttle.releaseDelay=0;shuttle.speed=3;
   // A slim track helps communicate the horizontal travel; no control-link lines.
   var track=Group(c.scenery,"Shuttle travel rail — decorative");
   PresentationBuilder.Image(track,"Faded brass rail",MainRoomArtBuilder.Art("WeatheredWoodPlatform"),
@@ -101,7 +101,7 @@ public static partial class ChapterOneExpansionBuilder {
 
  static void RoomSixCrates(BuildContext c,WaterCurrent2D current) {
   var root=Group(c.terrain,"Room 6 crate source");var source=root.gameObject.AddComponent<CrateSpawner>();
-  source.water=current;source.spawnInterval=10;source.initialHorizontalVelocity=2.5f;source.maximumActiveCrates=6;
+  source.water=current;source.spawnInterval=5;source.initialHorizontalVelocity=2.5f;source.maximumActiveCrates=6;
   source.spawnPoint=Group(root,"Crates appear here");source.spawnPoint.position=new Vector2(33.5f,.28f);
   var drain=Group(root,"Whirlpool disposal");drain.position=new Vector2(60,0);
   source.disposal=drain.gameObject.AddComponent<CrateDisposalTrigger>();

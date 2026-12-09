@@ -15384,7 +15384,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: OneMoreTime.Runtime::OneMoreTime.CrateSpawner
   affectedByRewind: 1
-  spawnInterval: 10
+  spawnInterval: 5
   spawningEnabled: 0
   activationPlate: {fileID: 0}
   plateCooldown: 0

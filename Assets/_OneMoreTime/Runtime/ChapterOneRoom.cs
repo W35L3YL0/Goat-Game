@@ -48,7 +48,7 @@ public sealed class ChapterOneRoom : RewindParticipant {
  }
 
  void Awake(){
-  DebugAbilities=MainGameProgress.IsDebugMode;
+  DebugAbilities=false; // Main-level debug entries retain campaign ability progression.
   if(replayUpgradePickup!=null)replayUpgradePickup.gameObject.SetActive(DebugAbilities);
   if(DebugAbilities)AbilityArt.ReplacePickup(replayUpgradePickup,AbilityArt.ArcaneReplayTape);
   if(room==null||replay==null)return;
@@ -164,11 +164,9 @@ public sealed class ChapterOneRoom : RewindParticipant {
   }
   if(toggleEra&&replay.State!=RewindPlaytest.Mode.Rewinding)TrySwitchEra();
   EvaluateMechanisms();
-  var previousMode=replay.State;
   replay.Step(command,ReplayAvailable&&rewindHeld,ReplayAvailable&&DebugAbilities&&toggleDirection,ReplayAvailable&&DebugAbilities&&holdPlayback,room.shutter!=null?room.shutter.echo:null);
   movingCheckpoint?.SyncCheckpoint();
   if(room.IsReviving){input.Clear();return;}
-  if(previousMode!=RewindPlaytest.Mode.Recording&&replay.State==RewindPlaytest.Mode.Recording&&room.shutter!=null)room.shutter.echo.Clear();
   if(replay.State==RewindPlaytest.Mode.Rewinding){Pose();return;}
   EvaluateMechanisms();
   if(room.CheckForCheckpoint()){
@@ -240,7 +238,7 @@ public sealed class ChapterOneRoom : RewindParticipant {
  void Say(string text){Notice=text;noticeTime=4;}
  void CompleteTransition(){
   CurrentPhase=Phase.Complete;Fade=1;
-  if(!chapterFinale&&!string.IsNullOrEmpty(nextRoomScene)&&Application.CanStreamedLevelBeLoaded(nextRoomScene))SceneManager.LoadScene(nextRoomScene);
+  if(!chapterFinale&&!string.IsNullOrEmpty(nextRoomScene)&&Application.CanStreamedLevelBeLoaded(nextRoomScene))SceneManager.LoadScene(GameStructure.Next(nextRoomScene));
  }
  void Pose(){room.visual.Pose(room.player.Position,room.player.Facing,room.player.VisualState,room.player.VisualFrame,replay.State==RewindPlaytest.Mode.Rewinding?RewindPlaytest.ReplayColor:Color.white);}
  void LateUpdate(){if(room!=null&&room.view!=null)FrameCamera();}

@@ -4118,7 +4118,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: OneMoreTime.Runtime::OneMoreTime.CrateSpawner
   affectedByRewind: 1
-  spawnInterval: 10
+  spawnInterval: 5
   spawningEnabled: 1
   activationPlate: {fileID: 0}
   plateCooldown: 0
@@ -10338,12 +10338,13 @@ MonoBehaviour:
   - {fileID: 1895153850}
   counter: {fileID: 0}
   releaseDelay: 0
-  speed: 2
+  speed: 3
   travel: {x: 7, y: 0}
   motion: 0
   route: []
   cycleSeconds: 0
   journeySeconds: 10
+  endLifetime: 0
   requiredPlates: []
   latchWhenAllPressed: 0
   returnWhenReleased: 0

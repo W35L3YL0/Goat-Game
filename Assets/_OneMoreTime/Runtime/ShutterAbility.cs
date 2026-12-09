@@ -31,10 +31,10 @@ public sealed class ShutterAbility : MonoBehaviour {
  }
  public bool Press(){
   if(!Unlocked||Snapping)return false;
-  captured=new RecordedFrame(0,room.player);echo.Show(captured,true);echo.WaitForPlayerToExit(room.player);echo.support.enabled=false;
+  captured=new RecordedFrame(0,room.player);echo.Show(captured,true);echo.WaitForPlayerToExit(room.player);echo.WaitForGroundContact(room.player);echo.support.enabled=false;
   // Replacing the deck under our feet must not carry its old grounded flag
   // onto the new, higher copy before the clearance gate has armed.
-  room.player.ReleaseEchoSupport();
+  room.player.ReleaseEchoSupport(room.GetComponent<RewindPlaytest>()!=null);
   snapTime=0;Snapping=true;notice=0;sound.PlayOneShot(click,GameAudio.EffectsVolume);return true;
  }
  public void CancelSnap(){Snapping=false;snapTime=0;sound?.Stop();}

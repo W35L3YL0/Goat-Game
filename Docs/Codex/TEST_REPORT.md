@@ -1,3 +1,27 @@
+# 2026-12-09 Area 5 eras and illustrated manual
+
+PASS: eight-page PDF regenerated and rendered with Poppler; revised ability text and new diagram pages visually inspected. Diagram geometry and text fit within page margins. Documentation-only update; no Unity gameplay tests required or run.
+
+# 2026-12-09 Ability lab shutter snap
+
+NOT RUN: Unity compilation, automated tests and manual animation playtest, respecting the existing request to leave playtesting to the user. The ability-lab GUI now invokes the same shutter overlay used by MainRoom and ChapterOneRoom, below the pause UI.
+
+# 2026-12-09 Structured debug and PDF
+
+PASS: real Unity Editor imported and executed DebugStructureBuilder.Build, saving Debug_Ability1/2/3/5 and Debug_AssetSpace plus Build Settings entries. PASS: PDF rendered to six PNG pages; all pages visually reviewed, updated page 5 reviewed again. PASS: git diff --check. NOT RUN: automated gameplay suites, human keyboard traversal, route balancing, player-build export. Scene authoring/import success is not a gameplay pass. Photoflash and nine future rooms intentionally unavailable.
+
+# 2026-12-09 Local main conflict repair
+
+PASS: no unmerged Git paths, no conflict markers in project C#/scene/document files, and git diff --check. NOT RUN: Unity compilation and gameplay tests. This repair preserves the recent coexistence, landing-gate and room timing edits.
+
+# 2026-12-08 Copy platform landing gate
+
+NOT RUN: Unity compilation checks, automated tests and gameplay playtesting, following the user's preference to test changes themselves. Implementation adds a live physical-contact counter outside rewind snapshots, independent support gates for shutter and replay, preserved gates during replay pose updates, and removal of stale echo grounding before jump/coyote calculations. No player-facing text or visual indicator added. Existing historical tests for immediately usable replay copies or clearance-only shutter support describe the previous behavior and are not evidence for this change.
+
+# 2026-11-24 Shutter/replay coexistence and room pacing
+
+NOT RUN: automated tests, compilation checks, visual checks and gameplay playtesting, per the user's instruction to add the features and leave testing to them. Historical test results below do not validate this change. Implementation changes cover independent shutter/replay memories and support, Room 5/6 crate intervals of 5 seconds, and Room 6's first shuttle speed of 3 units/second. Unity Editor scene saving is asset authoring, not a gameplay test.
+
 # 2026-11-16 Q restarts active replay
 
 Tap Q during playback to restart from time zero in the forward direction, preserving the saved recording and live player/world. Holding Q still records a replacement after 0.5 seconds. Both debug tiers supported. PASS: Unity compilation; replay suite 10/10 including mid-forward/backward restart, preserved memory/player and existing hold behavior; git diff --check. First runner returned stale running status after exiting; retry passed. Evidence: Artifacts/Logs/replay-restart-tests.json. Manual keyboard playtest NOT RUN.
